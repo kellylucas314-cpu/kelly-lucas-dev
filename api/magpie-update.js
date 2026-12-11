@@ -77,8 +77,12 @@ export default async function handler(request, response) {
     });
   } catch (error) {
     const status = Number.isInteger(error?.status) ? error.status : 503;
+    /* Say what went wrong in the logs, and to the signed-in owner, so a
+       failed save can be traced instead of guessed at. */
+    if (status !== 400) console.error("magpie-update failed", ops?.map?.((op) => op?.op), error);
     return sendJson(response, {
       error: status === 400 ? error.message : "Magpie couldn't save that change. Try again in a moment.",
+      ...(status === 400 ? {} : { detail: String(error?.name || "Error") + ": " + String(error?.message || error).slice(0, 300) }),
     }, status);
   }
 }
